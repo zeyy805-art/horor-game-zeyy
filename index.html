@@ -211,7 +211,7 @@ async function createRoom(pub){if(!getName()||!ready())return;
 }
 async function joinRoom(c){if(!getName()||!ready())return;c=(c||"").toUpperCase().trim();if(c.length!==4)return say("Kode room harus 4 huruf");
   try{
-    let reason="";const r=await db.ref("rooms/"+c).transaction(cur=>{if(!cur||!cur.players){reason="Room tidak ditemukan";return}
+    let reason="";await db.ref("rooms/"+c).once("value");const r=await db.ref("rooms/"+c).transaction(cur=>{if(!cur||!cur.players){reason="Room tidak ditemukan";return}
       if(cur.state!=="lobby"){reason="Game sedang berjalan, tunggu ronde selesai";return}
       const ids=Object.keys(cur.players);if(ids.includes(me.id))return cur;if(ids.length>=5){reason="Room penuh (maksimal 5 pemain)";return}
       const used=ids.map(i=>cur.players[i].ci),ci=[0,1,2,3,4].find(n=>!used.includes(n));if(ci===undefined){reason="Room penuh";return}
